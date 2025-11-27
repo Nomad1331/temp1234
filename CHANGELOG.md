@@ -2,6 +2,58 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.6.0] - 2025-11-27
+
+### Changed
+- **Rank System**: E-Rank now persists until Level 5, D-Rank starts at Level 6 (previously Level 10)
+- **Gate Restrictions**: Only one gate can be active at a time to prevent parallel challenges
+- **Statistics Layout**: Moved Gold, Gems, and Credits from Status Window to Statistics section
+- **Shadow Dungeon Gate**: Now unlocks at Level 6 instead of Level 5
+
+### Added
+- **Automatic Gate Progress Tracking**: Gate daily challenges now auto-complete when requirements are met
+  - E-Rank (Goblin Cave): Auto-marks when all daily quests are complete
+  - D-Rank (Shadow Dungeon): Auto-marks when all quests + 1 habit complete
+  - C-Rank (Temple of Chaos): Auto-marks when all quests complete + 7-day streak maintained
+  - B-Rank (Frozen Citadel): Auto-marks when all quests + all active habits complete
+  - A-Rank & S-Rank: Auto-marks on 100% completion
+  - System automatically checks progress when stats update
+  - Auto-completes gate when all 7 days are done
+- **Gate Failure Penalties**: Failing or abandoning a gate now applies severe penalties:
+  - -10% Credits (rounded)
+  - -10% Total XP (rounded)
+  - -5 to each stat (Strength, Agility, Intelligence, Vitality, Sense)
+  - -1 Level demotion (additional to level loss from XP reduction)
+  - Total power reduction of 25
+  - Stats cannot go below 10 minimum
+  - New `applyGatePenalty()` method in usePlayerStats hook
+- **Reward Cost Minimum**: Custom rewards must cost at least 20 credits
+  - Validation on reward creation
+  - Input field enforces minimum value
+  - Helper text shows minimum requirement
+- **Habit Statistics Panel**: Comprehensive analytics view with visual charts
+  - Active habits count
+  - Win rate percentage across completed habits
+  - Best streak across all habits (calculated from completion history)
+  - Total days tracked across all habits
+  - Win/Loss/In Progress progress bars with percentages
+  - Completion rate by individual habit with colored progress bars
+  - Average completion rate for active habits
+  - New fourth tab "Stats" in Habits page
+- **Reward Centre Access**: Direct button in Statistics section to open Reward Centre
+
+### Fixed
+- Gate auto-completion now properly triggers when all 7 days are marked complete
+- Gate challenge descriptions now clarify auto-completion behavior
+- System warning updated to mention one-gate-at-a-time restriction and penalties
+
+### Technical
+- Added HabitStatistics.tsx component for analytics visualization
+- Extended usePlayerStats hook with applyGatePenalty method
+- Gates.tsx now monitors quest and habit completion via storage for auto-marking
+- Enhanced gate status checking with more robust logic
+- Default reward creditCost changed from 50 to 50 with 20 minimum
+
 ## [1.5.0] - 2025-11-27
 
 ### Added
