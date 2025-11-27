@@ -105,22 +105,6 @@ const Awakening = () => {
                 </div>
               ))}
             </div>
-
-            {/* Currency */}
-            <div className="flex gap-4 pt-4 border-t border-border">
-              <div>
-                <p className="text-sm text-muted-foreground">Gold</p>
-                <p className="text-xl font-bold text-yellow-400">💰 {stats.gold}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Gems</p>
-                <p className="text-xl font-bold text-neon-purple">💎 {stats.gems}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Credits</p>
-                <p className="text-xl font-bold text-neon-cyan">🎫 {stats.credits}</p>
-              </div>
-            </div>
           </div>
         </Card>
 
@@ -136,13 +120,38 @@ const Awakening = () => {
             vitality={stats.vitality}
             sense={stats.sense}
           />
-          <div className="mt-6 p-4 bg-background/50 border border-border rounded-lg">
-            <div className="flex justify-between items-center">
-              <p className="text-sm text-muted-foreground">Total XP Earned</p>
-              <p className="text-2xl font-bold text-primary">
-                {stats.totalXP.toLocaleString()} XP
-              </p>
+          <div className="mt-6 space-y-3">
+            <div className="p-4 bg-background/50 border border-border rounded-lg">
+              <div className="flex justify-between items-center">
+                <p className="text-sm text-muted-foreground">Total XP Earned</p>
+                <p className="text-2xl font-bold text-primary">
+                  {stats.totalXP.toLocaleString()} XP
+                </p>
+              </div>
             </div>
+            
+            <div className="grid grid-cols-3 gap-3">
+              <div className="p-3 bg-background/50 border border-border rounded-lg">
+                <p className="text-xs text-muted-foreground mb-1">Gold</p>
+                <p className="text-lg font-bold text-yellow-400">💰 {stats.gold}</p>
+              </div>
+              <div className="p-3 bg-background/50 border border-border rounded-lg">
+                <p className="text-xs text-muted-foreground mb-1">Gems</p>
+                <p className="text-lg font-bold text-neon-purple">💎 {stats.gems}</p>
+              </div>
+              <div className="p-3 bg-background/50 border border-border rounded-lg">
+                <p className="text-xs text-muted-foreground mb-1">Credits</p>
+                <p className="text-lg font-bold text-neon-cyan">🎫 {stats.credits}</p>
+              </div>
+            </div>
+
+            <Button 
+              variant="outline" 
+              className="w-full border-primary/50 hover:bg-primary/10"
+              onClick={() => window.location.href = "/quests"}
+            >
+              🎁 Open Reward Centre
+            </Button>
           </div>
           <p className="text-center text-sm text-muted-foreground mt-4">
             The System uses me, and I use The System

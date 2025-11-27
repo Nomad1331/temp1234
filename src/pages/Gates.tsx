@@ -38,7 +38,7 @@ const DEFAULT_GATES: Gate[] = [
     endDate: null,
     status: "locked",
     rewards: { xp: 800, gold: 200, title: "Shadow Walker" },
-    unlockRequirement: { level: 5 },
+    unlockRequirement: { level: 6 },
   },
   {
     id: "3",
@@ -125,7 +125,7 @@ const RANK_GLOW = {
 };
 
 const Gates = () => {
-  const { stats, addXP, addGold } = usePlayerStats();
+  const { stats, addXP, addGold, applyGatePenalty } = usePlayerStats();
   const [gates, setGates] = useState<Gate[]>(() => {
     const stored = storage.getGates();
     if (stored.length === 0) {
@@ -153,7 +153,83 @@ const Gates = () => {
     );
   }, [stats.level]);
 
+  // Auto-check daily challenge completion for active gates
+  useEffect(() => {
+    const today = new Date().toISOString().split("T")[0];
+    const quests = storage.getQuests();
+    const habits = storage.getHabits();
+    const streakData = storage.getStreak();
+    
+    setGates((prev) =>
+      prev.map((gate) => {
+        // Only auto-check for gates that are started and haven't completed today
+        if (gate.startDate && gate.status === "active" && !gate.progress[today]) {
+          let challengeMet = false;
+          
+          // Check specific gate challenges
+          if (gate.id === "1") {
+            // E-Rank: Complete all daily quests
+            challengeMet = quests.length > 0 && quests.every(q => q.completed);
+          } else if (gate.id === "2") {
+            // D-Rank: Complete all quests + 1 habit
+            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
+            const activeHabits = habits.filter(h => h.status === "active");
+            const anyHabitComplete = activeHabits.some(h => h.completionGrid[today]);
+            challengeMet = allQuestsComplete && (activeHabits.length === 0 || anyHabitComplete);
+          } else if (gate.id === "3") {
+            // C-Rank: Complete all quests + maintain 7-day streak
+            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
+            challengeMet = allQuestsComplete && streakData.currentStreak >= 7;
+          } else if (gate.id === "4") {
+            // B-Rank: Perfect week - all quests + all active habits
+            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
+            const activeHabits = habits.filter(h => h.status === "active");
+            const allHabitsComplete = activeHabits.length > 0 
+              ? activeHabits.every(h => h.completionGrid[today])
+              : false;
+            challengeMet = allQuestsComplete && (activeHabits.length === 0 || allHabitsComplete);
+          } else if (gate.id === "5" || gate.id === "6") {
+            // A-Rank & S-Rank: Ultimate discipline - 100% completion
+            const allQuestsComplete = quests.length > 0 && quests.every(q => q.completed);
+            const activeHabits = habits.filter(h => h.status === "active");
+            const allHabitsComplete = activeHabits.length > 0 
+              ? activeHabits.every(h => h.completionGrid[today])
+              : allQuestsComplete;
+            challengeMet = allQuestsComplete && allHabitsComplete;
+          }
+          
+          if (challengeMet) {
+            const newProgress = { ...gate.progress, [today]: true };
+            const completedDays = Object.values(newProgress).filter(Boolean).length;
+            
+            // Auto-complete gate if all 7 days are done
+            if (completedDays === gate.requiredDays) {
+              setTimeout(() => {
+                completeGate(gate.id);
+              }, 100);
+            }
+            
+            return { ...gate, progress: newProgress };
+          }
+        }
+        return gate;
+      })
+    );
+  }, [stats]); // Re-check whenever stats update (quest completion, etc.)
+
   const startGate = (gateId: string) => {
+    // Check if any gate is already active/started
+    const hasActiveGate = gates.some(g => g.startDate !== null && g.status === "active" && g.endDate === null);
+    
+    if (hasActiveGate) {
+      toast({
+        title: "⚠️ GATE ALREADY ACTIVE",
+        description: "You can only enter one gate at a time. Complete or fail your current gate first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const today = new Date().toISOString().split("T")[0];
     setGates((prev) =>
       prev.map((g) =>
@@ -169,7 +245,7 @@ const Gates = () => {
     );
     toast({
       title: "⚔️ GATE ENTERED",
-      description: "Your 7-day challenge has begun!",
+      description: "Your 7-day challenge has begun! Complete your daily challenge to progress.",
     });
   };
 
@@ -234,6 +310,9 @@ const Gates = () => {
     const gate = gates.find((g) => g.id === gateId);
     if (!gate) return;
 
+    // Apply harsh penalties
+    applyGatePenalty();
+
     setGates((prev) =>
       prev.map((g) =>
         g.id === gateId
@@ -250,9 +329,9 @@ const Gates = () => {
 
     toast({
       title: "💀 GATE FAILED",
-      description: `The ${gate.name} has defeated you. You may challenge it again.`,
+      description: `The ${gate.name} has defeated you. Harsh penalties applied: -10% XP, -10% Credits, -5 all stats, -1 level.`,
       variant: "destructive",
-      duration: 5000,
+      duration: 7000,
     });
   };
 
@@ -287,7 +366,7 @@ const Gates = () => {
           GATES
         </h1>
         <p className="text-muted-foreground">
-          7-day commitment challenges. Clear gates to earn massive rewards.
+          7-day commitment challenges. Clear gates to earn massive rewards. Daily challenges auto-complete when requirements are met.
         </p>
       </div>
 
@@ -298,7 +377,7 @@ const Gates = () => {
           <div>
             <p className="text-destructive font-bold">⚠️ SYSTEM NOTICE</p>
             <p className="text-sm text-muted-foreground">
-              Gates are dangerous. Complete your daily challenge for 7 consecutive days to clear. Failure results in defeat.
+              Gates are dangerous. Complete your daily challenge for 7 consecutive days to clear. Only one gate can be active at a time. Failure results in harsh penalties: -10% XP, -10% Credits, -5 all stats, -1 level.
             </p>
           </div>
         </div>
@@ -313,7 +392,8 @@ const Gates = () => {
           const isFailed = gate.status === "failed";
           const hasStarted = gate.startDate !== null;
           const daysCompleted = getDaysCompleted(gate);
-          const canMarkToday = hasStarted && !gate.progress[new Date().toISOString().split("T")[0]];
+          const today = new Date().toISOString().split("T")[0];
+          const isTodayComplete = gate.progress[today] === true;
 
           return (
             <Card
@@ -365,7 +445,7 @@ const Gates = () => {
 
               {/* Challenge */}
               <div className="p-3 bg-background/50 border border-border rounded-lg mb-4">
-                <p className="text-xs text-muted-foreground mb-1">Daily Challenge</p>
+                <p className="text-xs text-muted-foreground mb-1">Daily Challenge (Auto-completes)</p>
                 <p className="text-sm font-semibold text-foreground">{gate.dailyChallenge}</p>
               </div>
 
@@ -374,9 +454,14 @@ const Gates = () => {
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
                     <p className="text-xs text-muted-foreground">Progress</p>
-                    <p className="text-sm font-bold text-primary">
-                      {daysCompleted} / {gate.requiredDays} Days
-                    </p>
+                    <div className="flex items-center gap-2">
+                      {isTodayComplete && (
+                        <span className="text-xs text-primary">✓ Today Complete</span>
+                      )}
+                      <p className="text-sm font-bold text-primary">
+                        {daysCompleted} / {gate.requiredDays} Days
+                      </p>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     {Array.from({ length: gate.requiredDays }).map((_, i) => (
@@ -427,18 +512,9 @@ const Gates = () => {
                 )}
 
                 {hasStarted && !isCompleted && !isFailed && (
-                  <>
-                    <Button
-                      onClick={() => markDayComplete(gate.id)}
-                      disabled={!canMarkToday}
-                      className="flex-1 bg-gradient-to-r from-primary to-secondary"
-                    >
-                      Complete Today
-                    </Button>
-                    <Button onClick={() => failGate(gate.id)} variant="destructive" size="sm">
-                      Fail
-                    </Button>
-                  </>
+                  <Button onClick={() => failGate(gate.id)} variant="destructive" className="w-full">
+                    Abandon Gate (Harsh Penalty)
+                  </Button>
                 )}
 
                 {isCompleted && (

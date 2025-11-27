@@ -46,6 +46,15 @@ export const RewardCentre = () => {
       return;
     }
 
+    if (newReward.creditCost < 20) {
+      toast({
+        title: "⚠️ Error",
+        description: "Reward cost must be at least 20 credits",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const reward: Reward = {
       id: Date.now().toString(),
       name: newReward.name,
@@ -152,10 +161,11 @@ export const RewardCentre = () => {
                 id="creditCost"
                 type="number"
                 value={newReward.creditCost}
-                onChange={(e) => setNewReward({ ...newReward, creditCost: parseInt(e.target.value) || 0 })}
-                min="1"
+                onChange={(e) => setNewReward({ ...newReward, creditCost: parseInt(e.target.value) || 20 })}
+                min="20"
                 className="bg-background border-primary/20"
               />
+              <p className="text-xs text-muted-foreground mt-1">Minimum: 20 credits</p>
             </div>
             <Button onClick={addReward} className="w-full bg-gradient-to-r from-primary to-secondary">
               Create Reward

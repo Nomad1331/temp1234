@@ -96,7 +96,7 @@ export const usePlayerStats = () => {
     if (level >= 75) return "A-Rank";
     if (level >= 50) return "B-Rank";
     if (level >= 25) return "C-Rank";
-    if (level >= 10) return "D-Rank";
+    if (level >= 6) return "D-Rank";
     return "E-Rank";
   };
 
@@ -112,6 +112,45 @@ export const usePlayerStats = () => {
     return stats.totalXP - calculateTotalXPForLevel(stats.level);
   };
 
+  const applyGatePenalty = () => {
+    setStats((prev) => {
+      // Calculate penalties
+      const creditsLoss = Math.round(prev.credits * 0.1);
+      const xpLoss = Math.round(prev.totalXP * 0.1);
+      const newTotalXP = Math.max(0, prev.totalXP - xpLoss);
+      
+      // Calculate new level after XP loss
+      let newLevel = prev.level;
+      while (newLevel > 1 && newTotalXP < calculateTotalXPForLevel(newLevel)) {
+        newLevel -= 1;
+      }
+      
+      // Apply level demotion (additional -1 level)
+      newLevel = Math.max(1, newLevel - 1);
+      
+      // Apply stat penalties (-5 each)
+      const newStrength = Math.max(10, prev.strength - 5);
+      const newAgility = Math.max(10, prev.agility - 5);
+      const newIntelligence = Math.max(10, prev.intelligence - 5);
+      const newVitality = Math.max(10, prev.vitality - 5);
+      const newSense = Math.max(10, prev.sense - 5);
+      
+      return {
+        ...prev,
+        credits: Math.max(0, prev.credits - creditsLoss),
+        totalXP: newTotalXP,
+        xp: newTotalXP - calculateTotalXPForLevel(newLevel),
+        level: newLevel,
+        strength: newStrength,
+        agility: newAgility,
+        intelligence: newIntelligence,
+        vitality: newVitality,
+        sense: newSense,
+        rank: getRank(newLevel),
+      };
+    });
+  };
+
   return {
     stats,
     addXP,
@@ -122,5 +161,6 @@ export const usePlayerStats = () => {
     getTotalPower,
     getXPForNextLevel,
     getCurrentLevelXP,
+    applyGatePenalty,
   };
 };

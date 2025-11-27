@@ -12,6 +12,7 @@ import { getTodayString } from "@/lib/dateUtils";
 import HabitGrid from "@/components/HabitGrid";
 import HabitGoalCard from "@/components/HabitGoalCard";
 import { TimezoneClock } from "@/components/TimezoneClock";
+import { HabitStatistics } from "@/components/HabitStatistics";
 import { Plus, Trash2 } from "lucide-react";
 
 const HABIT_ICONS = ["🌱", "💪", "📚", "🧘", "🎯", "🏃", "💻", "🎨", "🎵", "💧"];
@@ -334,10 +335,11 @@ const Habits = () => {
       </div>
 
       <Tabs defaultValue="month" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-3 mb-6">
+        <TabsList className="grid w-full max-w-md grid-cols-4 mb-6">
           <TabsTrigger value="month">Month</TabsTrigger>
           <TabsTrigger value="agenda">Agenda</TabsTrigger>
           <TabsTrigger value="goals">Goals</TabsTrigger>
+          <TabsTrigger value="stats">Stats</TabsTrigger>
         </TabsList>
 
         <TabsContent value="month" className="space-y-6">
@@ -465,6 +467,10 @@ const Habits = () => {
               </div>
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="stats">
+          <HabitStatistics habits={habits} />
         </TabsContent>
       </Tabs>
     </div>

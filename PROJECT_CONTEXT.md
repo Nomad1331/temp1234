@@ -393,5 +393,5 @@ When resuming this project in a new chat:
 ---
 
 **Last Updated**: 2025-11-27  
-**Current Version**: 1.3.0  
-**Status**: Active Development - Phase 1 (Habits System) complete, ready for Phase 2 (Gates System)
+**Current Version**: 1.4.0  
+**Status**: Active Development - Phase 2 (Gates System) in progress
