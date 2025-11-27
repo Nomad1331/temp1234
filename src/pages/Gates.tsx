@@ -310,9 +310,6 @@ const Gates = () => {
     const gate = gates.find((g) => g.id === gateId);
     if (!gate) return;
 
-    // Apply harsh penalties
-    applyGatePenalty();
-
     setGates((prev) =>
       prev.map((g) =>
         g.id === gateId
@@ -327,12 +324,17 @@ const Gates = () => {
       )
     );
 
-    toast({
-      title: "💀 GATE FAILED",
-      description: `The ${gate.name} has defeated you. Harsh penalties applied: -10% XP, -10% Credits, -5 all stats, -1 level.`,
-      variant: "destructive",
-      duration: 7000,
-    });
+    // Apply harsh penalties after updating gate state
+    setTimeout(() => {
+      applyGatePenalty();
+      
+      toast({
+        title: "💀 GATE FAILED",
+        description: `The ${gate.name} has defeated you. Harsh penalties applied: -10% XP, -10% Credits, -5 all stats, -1 level.`,
+        variant: "destructive",
+        duration: 7000,
+      });
+    }, 100);
   };
 
   const rechallenge = (gateId: string) => {

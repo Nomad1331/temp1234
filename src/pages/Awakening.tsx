@@ -6,9 +6,11 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import XPHistoryPanel from "@/components/XPHistoryPanel";
 import { Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Awakening = () => {
   const { stats, allocateStat, getTotalPower, getXPForNextLevel, getCurrentLevelXP } = usePlayerStats();
+  const navigate = useNavigate();
   
   const xpForNextLevel = getXPForNextLevel();
   const currentLevelXP = getCurrentLevelXP();
@@ -148,7 +150,14 @@ const Awakening = () => {
             <Button 
               variant="outline" 
               className="w-full border-primary/50 hover:bg-primary/10"
-              onClick={() => window.location.href = "/quests"}
+              onClick={() => {
+                navigate("/quests");
+                // Use timeout to ensure navigation completes before triggering tab change
+                setTimeout(() => {
+                  const rewardTab = document.querySelector('[value="rewards"]') as HTMLElement;
+                  rewardTab?.click();
+                }, 100);
+              }}
             >
               🎁 Open Reward Centre
             </Button>
