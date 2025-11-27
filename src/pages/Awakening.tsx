@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { StatsRadar } from "@/components/StatsRadar";
 import { Progress } from "@/components/ui/progress";
@@ -5,15 +6,40 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import XPHistoryPanel from "@/components/XPHistoryPanel";
+import { FirstTimeSetup } from "@/components/FirstTimeSetup";
+import { PlayerProfileCard } from "@/components/PlayerProfileCard";
+import { ShareableStatsCard } from "@/components/ShareableStatsCard";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { storage } from "@/lib/storage";
 
 const Awakening = () => {
   const { stats, allocateStat, getTotalPower, getXPForNextLevel, getCurrentLevelXP } = usePlayerStats();
   const navigate = useNavigate();
+  const [showFirstTimeSetup, setShowFirstTimeSetup] = useState(false);
   
   const xpForNextLevel = getXPForNextLevel();
   const currentLevelXP = getCurrentLevelXP();
+
+  useEffect(() => {
+    // Check if this is the first time the user is opening the app
+    if (stats.isFirstTime) {
+      setShowFirstTimeSetup(true);
+    }
+  }, [stats.isFirstTime]);
+
+  const handleFirstTimeComplete = (name: string, avatar: string, title: string) => {
+    const updatedStats = {
+      ...stats,
+      name,
+      avatar,
+      title,
+      isFirstTime: false,
+    };
+    storage.setStats(updatedStats);
+    setShowFirstTimeSetup(false);
+    window.location.reload(); // Reload to update stats
+  };
 
   const statsList = [
     { name: "Strength", key: "strength" as const, value: stats.strength, color: "text-red-400" },
@@ -24,17 +50,26 @@ const Awakening = () => {
   ];
 
   return (
-    <div className="container mx-auto px-4 py-8 pt-24">
-      <Tabs defaultValue="status" className="w-full">
-        <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-6">
-          <TabsTrigger value="status">Awakening</TabsTrigger>
-          <TabsTrigger value="history">XP History</TabsTrigger>
-        </TabsList>
+    <>
+      <FirstTimeSetup open={showFirstTimeSetup} onComplete={handleFirstTimeComplete} />
+      
+      <div className="container mx-auto px-4 py-8 pt-24">
+        <Tabs defaultValue="status" className="w-full">
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-3 mb-6">
+            <TabsTrigger value="status">Awakening</TabsTrigger>
+            <TabsTrigger value="history">XP History</TabsTrigger>
+            <TabsTrigger value="card">Stats Card</TabsTrigger>
+          </TabsList>
 
         <TabsContent value="status">
           <div className="grid lg:grid-cols-2 gap-6">
-        {/* Status Window */}
-        <Card className="p-6 bg-card border-primary/20 shadow-[0_0_30px_hsl(var(--neon-cyan)/0.2)]">
+            {/* Player Profile Card */}
+            <div className="lg:col-span-2">
+              <PlayerProfileCard stats={stats} />
+            </div>
+
+            {/* Status Window */}
+            <Card className="p-6 bg-card border-primary/20 shadow-[0_0_30px_hsl(var(--neon-cyan)/0.2)]">
           <h2 className="text-3xl font-bold mb-6 text-primary font-cinzel" style={{ textShadow: "0 0 10px hsl(var(--neon-cyan) / 0.8)" }}>
             STATUS WINDOW
           </h2>
@@ -172,8 +207,13 @@ const Awakening = () => {
         <TabsContent value="history">
           <XPHistoryPanel />
         </TabsContent>
+
+        <TabsContent value="card">
+          <ShareableStatsCard stats={stats} />
+        </TabsContent>
       </Tabs>
-    </div>
+      </div>
+    </>
   );
 };
 
