@@ -117,7 +117,7 @@ export const usePlayerStats = () => {
       // Calculate penalties
       const creditsLoss = Math.round(prev.credits * 0.1);
       const xpLoss = Math.round(prev.totalXP * 0.1);
-      const newTotalXP = Math.max(0, prev.totalXP - xpLoss);
+      let newTotalXP = Math.max(0, prev.totalXP - xpLoss);
       
       // Calculate new level after XP loss
       let newLevel = prev.level;
@@ -127,6 +127,11 @@ export const usePlayerStats = () => {
       
       // Apply level demotion (additional -1 level)
       newLevel = Math.max(1, newLevel - 1);
+      
+      // Cap totalXP to prevent overflow after demotion
+      // User should have at most (XP for next level - 1)
+      const maxAllowedXP = calculateTotalXPForLevel(newLevel + 1) - 1;
+      newTotalXP = Math.min(newTotalXP, maxAllowedXP);
       
       // Apply stat penalties (-5 each)
       const newStrength = Math.max(10, prev.strength - 5);

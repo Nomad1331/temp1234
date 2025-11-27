@@ -26,6 +26,9 @@ export interface PlayerStats {
   gold: number;
   gems: number;
   credits: number; // Currency for Reward Centre
+  avatar?: string; // Avatar image identifier
+  title?: string; // Player title
+  isFirstTime?: boolean; // Track if user has completed first-time setup
 }
 
 export interface XPHistoryEntry {
@@ -102,6 +105,9 @@ const DEFAULT_STATS: PlayerStats = {
   gold: 0,
   gems: 0,
   credits: 0,
+  avatar: "default",
+  title: "Awakened Hunter",
+  isFirstTime: true,
 };
 
 const DEFAULT_QUESTS: DailyQuest[] = [
@@ -125,6 +131,16 @@ export const storage = {
     // Migrate to include credits if missing
     if (stats.credits === undefined) {
       stats.credits = 0;
+    }
+    // Migrate to include avatar/title if missing
+    if (stats.avatar === undefined) {
+      stats.avatar = "default";
+    }
+    if (stats.title === undefined) {
+      stats.title = "Awakened Hunter";
+    }
+    if (stats.isFirstTime === undefined) {
+      stats.isFirstTime = false; // Existing users don't need setup
     }
     return stats;
   },
