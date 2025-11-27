@@ -2,6 +2,49 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.7.0] - 2025-11-27
+
+### Fixed
+- **Gate Failure Penalties**: Fixed bug where gate abandonment penalties weren't being applied to player stats
+  - Penalties now properly deduct: -10% Credits, -10% XP, -5 all stats, -1 level
+  - Applied with timeout to ensure proper state synchronization
+- **Reward Centre Navigation**: Fixed button in Awakening page to properly navigate to Reward Centre tab
+  - Now uses React Router navigation with automatic tab switching
+  - User lands directly on Rewards tab instead of Daily Quests
+
+### Changed
+- **Credits Conversion Rate**: Updated from 2 XP = 1 credit to 10 XP = 1 credit
+  - Makes credit economy more balanced and rewards more valuable
+  - Quest completion now awards credits at 1/10th of XP value
+
+### Added
+- **Daily/Weekly Challenges System**: New separate challenge system with high-value rewards
+  - Daily challenges: Complete X quests, achieve habits, perfect completion (200-300 XP rewards)
+  - Weekly challenges: Complete 50 quests, maintain 7-day streak, clear gates, earn XP (1500-2500 XP rewards)
+  - Auto-generates new challenges when previous ones expire or complete
+  - Tracks progress automatically based on player activity
+  - Rewards include XP, Gold, Gems, and Credits
+  - New "Challenges" tab in Quests page
+- **XP Boost Shop**: Purchase temporary XP multipliers with Gold and Gems
+  - Minor Boost (1.5x): 200 Gold for 30 mins, 350 Gold + 5 Gems for 60 mins
+  - Major Boost (2x): 400 Gold for 30 mins, 700 Gold + 10 Gems for 60 mins
+  - Legendary Boost (3x): 25 Gems for 30 minutes
+  - Active boost display with countdown timer
+  - Only one boost can be active at a time
+  - New "XP Boosts" tab in Quests page
+- **Resource Earning Guide**: Added clear information on how to earn Gold and Gems
+  - Gold: Earned from completing Gates (boss challenges)
+  - Gems: Earned from completing Weekly Challenges
+  - Info card displayed in XP Boost Shop
+
+### Technical
+- Added `challenges.ts` library for challenge generation and management
+- Created `ChallengesPanel.tsx` component for challenge UI
+- Created `XPBoostShop.tsx` component for boost purchasing system
+- Extended Quests page with 4 tabs: Daily Quests, Challenges, XP Boosts, Rewards
+- Challenge progress automatically tracked via storage monitoring
+- Boost expiration tracked with localStorage persistence
+
 ## [1.6.0] - 2025-11-27
 
 ### Changed

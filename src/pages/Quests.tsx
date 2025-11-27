@@ -12,6 +12,8 @@ import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { toast } from "@/hooks/use-toast";
 import { Trophy, Target, Flame, Plus, Pencil, Trash2, Zap } from "lucide-react";
 import { RewardCentre } from "@/components/RewardCentre";
+import { ChallengesPanel } from "@/components/ChallengesPanel";
+import { XPBoostShop } from "@/components/XPBoostShop";
 
 const Quests = () => {
   const [quests, setQuests] = useState<DailyQuest[]>(storage.getQuests());
@@ -122,7 +124,7 @@ const Quests = () => {
       description: quest.name
     });
     
-    const creditsEarned = Math.floor(quest.xpReward / 2); // Credits = Half of XP
+    const creditsEarned = Math.floor(quest.xpReward / 10); // Credits = 10 XP per credit
     addCredits(creditsEarned);
 
     toast({
@@ -217,9 +219,11 @@ const Quests = () => {
   return (
     <div className="container mx-auto px-4 py-8 pt-24">
       <Tabs defaultValue="quests" className="w-full">
-        <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-6">
+        <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-4 mb-6">
           <TabsTrigger value="quests">Daily Quests</TabsTrigger>
-          <TabsTrigger value="rewards">Reward Centre</TabsTrigger>
+          <TabsTrigger value="challenges">Challenges</TabsTrigger>
+          <TabsTrigger value="boosts">XP Boosts</TabsTrigger>
+          <TabsTrigger value="rewards">Rewards</TabsTrigger>
         </TabsList>
 
         <TabsContent value="quests">
@@ -441,6 +445,14 @@ const Quests = () => {
           </p>
         </Card>
       )}
+        </TabsContent>
+
+        <TabsContent value="challenges">
+          <ChallengesPanel />
+        </TabsContent>
+
+        <TabsContent value="boosts">
+          <XPBoostShop />
         </TabsContent>
 
         <TabsContent value="rewards">
