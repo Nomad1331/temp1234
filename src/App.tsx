@@ -1,0 +1,36 @@
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Navigation } from "./components/Navigation";
+import Awakening from "./pages/Awakening";
+import Quests from "./pages/Quests";
+import Habits from "./pages/Habits";
+import Gates from "./pages/Gates";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-background">
+          <Navigation />
+          <Toaster />
+          <Sonner />
+          <Routes>
+            <Route path="/" element={<Awakening />} />
+            <Route path="/quests" element={<Quests />} />
+            <Route path="/habits" element={<Habits />} />
+            <Route path="/gates" element={<Gates />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;

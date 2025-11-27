@@ -1,0 +1,217 @@
+# CHANGELOG
+
+All notable changes to the Solo Leveling System will be documented in this file.
+
+## [1.5.0] - 2025-11-27
+
+### Added
+- **Gates System**: Complete boss challenge system
+  - 6 gates from E-Rank to S-Rank with escalating difficulty
+  - 7-day commitment challenges with daily completion tracking
+  - Rank-based visual styling with glowing effects
+  - Loss counter that tracks failures
+  - Progressive unlock system based on player level (E-Rank at Lv1, S-Rank at Lv100)
+  - Dramatic lore text and system warnings for each gate
+  - Special rewards: massive XP, Gold, and exclusive titles
+  - Boss names: Goblin Chieftain, Shadow Beast, Chaos Knight, Ice Monarch, Red Dragon, Shadow Monarch
+  - Status tracking: locked, active, completed, failed
+  - Rechallenge system after failure
+  - Daily challenge requirements that scale with difficulty
+  
+### Changed
+- **Typography Enhancement**: All major headings now use Cinzel font
+  - Status Window, Statistics, Daily Quests, Reward Centre, Gates, Habits, XP History
+  - Creates consistent imperial/authoritative aesthetic throughout app
+  - Matches Solo Leveling manhwa theme
+  
+### Technical
+- Added Gate interface to storage.ts with comprehensive data structure
+- Implemented gate state management with localStorage persistence
+- Auto-unlock system checks player level on mount and level changes
+- Default gates preloaded on first visit
+
+## [1.4.0] - 2025-11-27
+
+### Added
+- **Credits System**: New currency for Reward Centre
+  - Quests now award Credits (50% of XP value)
+  - Credits displayed in Awakening page alongside Gold and Gems
+  - Credits migration for existing saves
+- **Reward Centre**: Complete reward management system
+  - Create custom rewards with Credit costs
+  - Default rewards included (1 Hour Free Time, Game for 30 mins, etc.)
+  - Claim rewards by spending Credits
+  - Reset claimed rewards
+  - Delete unwanted rewards
+  - Integrated as second tab in Quests page
+- **Timezone Selector Overhaul**: Continuous scrolling UTC offset list
+  - All timezones from UTC-11:00 to UTC+14:00
+  - Includes half-hour offsets (UTC+05:30, UTC+09:30, etc.)
+  - Organized chronologically by offset for easy navigation
+  - Scrollable list with offset labels
+
+### Changed
+- **Status → Awakening**: Renamed page to match Solo Leveling theme
+  - Updated navigation label
+  - Updated route in App.tsx
+  - Updated tab label
+- **Total XP Display**: Moved from Status Window to Statistics card
+  - Now prominently displayed below radar chart
+  - Better visibility and more logical placement
+- **Quest Completion**: Now awards both XP and Credits
+  - Credits = 50% of XP reward value
+  - Toast notifications updated to show both currencies
+- **Quests Page Layout**: Added tabs for Quests and Reward Centre
+  - Daily Quests in first tab
+  - Reward Centre in second tab
+
+## [1.3.1] - 2025-11-27
+
+### Changed
+- **Timezone Selector UX**: Reorganized timezone selector to sort by UTC offset ranges instead of geographic regions
+  - Grouped timezones by offset ranges (UTC-11 to UTC-8, UTC-7 to UTC-6, etc.)
+  - Makes it faster and easier for users to find their timezone
+  - Updated dialog description to reflect new organization
+
+## [1.3.0] - 2025-11-27
+
+### Added
+- **Automatic Win/Loss Detection**: Habits now automatically finalize when period ends
+  - 80% completion rate or higher = automatic WIN and XP reward
+  - Below 80% = automatic LOSS and XP penalty
+  - Auto-detection runs on page load and after each day completion
+  - Manual override buttons remain available for early finalization
+  - Clear messaging shows completion rate and auto-detection threshold
+
+### Fixed
+- **CRITICAL**: Fixed XP not being awarded when habits are completed
+  - Removed setTimeout wrapper that was causing XP to not persist properly
+  - XP now correctly adds/subtracts immediately upon habit finalization
+  - Both automatic and manual finalization now properly grant/deduct XP
+
+### Changed
+- Habits automatically finalize when goal period ends (no manual action needed)
+- HabitGoalCard now shows auto-detection status and completion percentage
+- Manual Won/Lost buttons now serve as override options only
+
+## [1.2.0] - 2025-11-27
+
+### Fixed
+- Fixed habit completion buttons not appearing for short-duration habits (1-day goals)
+- Habit goal cards now correctly show Won/Lost buttons when user completes all goal days OR when time period elapses
+- Fixed daysElapsed calculation to include the current day
+- Fixed Dialog accessibility warning by adding DialogDescription component
+
+### Added - Phase 1: Habits System
+- **Complete Habits tracking system** with full functionality
+- **HabitGrid component**: GitHub-style contribution grid visualization
+  - 7-row layout (days of week) with dynamic columns
+  - Color intensity based on completion status
+  - Current day highlighting with neon ring
+  - Hover tooltips showing date and completion status
+- **HabitGoalCard component**: Individual habit goal display cards
+  - Days remaining countdown with fire emoji
+  - Win/Lose XP stakes system
+  - Progress bar with custom habit colors
+  - Status indicators (active/won/lost) with icons
+  - Victory/Defeat final status screens
+- **Habits page tabs system**:
+  - Month view: Grid display of all active habits with contribution calendars
+  - Agenda view: Today's checklist for quick daily completion
+  - Goals view: Detailed goal cards showing progress and stakes
+- **Habit CRUD functionality**:
+  - Create habits with custom name, icon, color, goal days, win/lose XP
+  - Delete habits from tracking
+  - Mark daily completion with toggle
+  - Complete habits (won/lost) with XP rewards/penalties
+- **Habit data structure** in storage.ts:
+  - Habit interface with completionGrid (date-based tracking)
+  - Status tracking (active/won/lost)
+  - Start/end date tracking
+  - Storage methods for persistence
+- **Visual customization**:
+  - 10 emoji icons to choose from
+  - 5 color options for habit themes
+  - Custom XP stakes for winning/losing
+
+### Changed
+- Updated storage.ts with Habit interface and storage methods
+- Enhanced Habits.tsx from placeholder to full implementation
+- Added HabitGrid.tsx for contribution grid visualization
+- Added HabitGoalCard.tsx for goal tracking cards
+
+## [1.1.2] - 2025-11-27
+
+### Fixed
+- Corrected quest AI to use the refined selected stat in quest rewards instead of the raw model label
+
+## [1.1.1] - 2025-11-27
+
+### Fixed
+- Refined quest stat selection so AI no longer defaults everything to Sense
+  - Combines zero-shot model predictions with the previous keyword-based rules
+  - Falls back to keyword logic when confidence is low or when AI suggests Sense but the text clearly matches another stat
+
+## [1.1.0] - 2025-11-27
+
+### Added
+- **AI-Powered Quest Analysis**: Browser-based AI using Hugging Face Transformers for intelligent quest categorization
+  - Uses MobileBERT zero-shot classification model that runs entirely in the browser
+  - No API keys required, completely free, works offline
+  - Significantly improved accuracy in determining appropriate stats (e.g., "Watch 6 lectures" now correctly assigns intelligence)
+  - Analyzes quest context, difficulty indicators, and duration for nuanced stat and XP calculations
+  - Confidence-based scoring ensures accurate stat assignment
+  - Falls back to improved keyword matching if AI fails
+  - Model lazy loads only when needed to minimize initial load time
+- New `src/lib/questAI.ts` service for AI-powered quest analysis
+- Dependency: `@huggingface/transformers` for browser-based ML capabilities
+
+### Changed
+- Quest input now analyzes on blur (after typing) instead of during typing for better performance
+- Added loading state with visual feedback ("🤖 AI is analyzing your quest...") during analysis
+- Updated placeholder text to encourage natural language descriptions
+- Enhanced tip text to reflect AI-powered analysis capabilities
+
+### Technical Details
+- Model runs using WebAssembly (WASM) for cross-browser compatibility
+- Supports multiple stat categories with contextual keyword mapping
+- Implements difficulty and duration multipliers for dynamic XP calculation
+
+## [1.0.0] - 2025-11-27
+
+### Added
+- **Cinzel Font Integration**: Added imperial-style Cinzel font from Google Fonts for an authentic Solo Leveling aesthetic
+- **Font Family Configuration**: Added Cinzel, Rajdhani, and Orbitron to Tailwind config for consistent typography across the app
+- **Streak System**: Complete streak tracking system that rewards consecutive daily quest completion
+  - Tracks current streak and longest streak achieved
+  - Awards 100 bonus XP for every 7-day streak milestone
+  - Visual effects: glowing animated cards when streak ≥7 days, pulsing fire icon when streak ≥3 days
+  - Automatic validation on all quests completion
+  - Toast notifications for streak bonuses and new records
+  - Persistent storage in localStorage
+- **Streak Data Interface**: New `StreakData` interface in storage utilities
+  - `currentStreak`: Number of consecutive days with all quests completed
+  - `longestStreak`: Personal best streak record
+  - `lastCompletionDate`: ISO date string of last full completion
+  - `totalRewards`: Accumulated bonus XP from streak milestones
+- **Enhanced Progress Dashboard**: Added 4-card grid showing Progress, Current Streak, Best Streak, and Total XP
+- **CHANGELOG.md**: Created this file to track all project changes
+
+### Changed
+- **Streamlined Quest Creation**: Fully automatic quest generation - users only describe the quest
+  - Removed manual input fields for name, XP reward, and stat configuration
+  - System automatically analyzes description and determines optimal rewards
+  - Clean, simplified dialog with auto-generated quest preview
+  - Keywords detection for intelligent reward calculation (study, workout, meditate, difficult, easy, etc.)
+  - Edit mode retained for updating existing quests
+- **Typography Enhancement**: Applied Cinzel font to main headings and buttons for imperial aesthetic
+- **Quest Dialog UI**: Redesigned with cleaner layout showing system analysis results
+- **Streak Cards**: Enhanced with conditional styling and animations based on streak length
+
+### Technical Details
+- Updated `index.html` with Cinzel font CDN link
+- Extended `tailwind.config.ts` with font family definitions
+- Enhanced `storage.ts` with `getStreak()` and `setStreak()` methods
+- Modified `Quests.tsx` with automatic streak checking on quest completion
+- Added `Zap` icon from lucide-react for UI enhancements
+- Fixed TypeScript build errors in `chart.tsx` component for proper type inference
