@@ -120,65 +120,73 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
 
   return (
     <div className="space-y-4">
-      <div
-        ref={cardRef}
-        className="w-full max-w-2xl mx-auto overflow-x-auto"
-      >
-        <Card className="min-w-[640px] aspect-video bg-gradient-to-br from-black via-primary/10 to-secondary/10 border-2 border-primary/50 shadow-[0_0_60px_hsl(var(--primary)/0.4)] relative overflow-hidden p-4 sm:p-8">
-          {/* Mythical background pattern */}
-          <div className="absolute inset-0 opacity-5">
-            <div className="absolute inset-0" style={{
-              backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 35px, hsl(var(--primary)) 35px, hsl(var(--primary)) 36px)",
-            }} />
-          </div>
+      <div className="flex justify-center overflow-x-auto py-4">
+        <div
+          ref={cardRef}
+          className="w-full max-w-[420px]"
+        >
+          <Card className="w-full bg-gradient-to-b from-black via-primary/10 to-secondary/10 border-2 border-primary/50 shadow-[0_0_60px_hsl(var(--primary)/0.4)] relative overflow-hidden">
+            {/* Mythical background pattern */}
+            <div className="absolute inset-0 opacity-5">
+              <div className="absolute inset-0" style={{
+                backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 35px, hsl(var(--primary)) 35px, hsl(var(--primary)) 36px)",
+              }} />
+            </div>
 
-          {/* Glowing corner ornaments */}
-          <div className="absolute top-0 left-0 w-32 h-32">
-            <div className="absolute top-4 left-4 w-16 h-16 border-t-4 border-l-4 border-primary animate-pulse" />
-          </div>
-          <div className="absolute top-0 right-0 w-32 h-32">
-            <div className="absolute top-4 right-4 w-16 h-16 border-t-4 border-r-4 border-secondary animate-pulse" />
-          </div>
-          <div className="absolute bottom-0 left-0 w-32 h-32">
-            <div className="absolute bottom-4 left-4 w-16 h-16 border-b-4 border-l-4 border-secondary animate-pulse" />
-          </div>
-          <div className="absolute bottom-0 right-0 w-32 h-32">
-            <div className="absolute bottom-4 right-4 w-16 h-16 border-b-4 border-r-4 border-primary animate-pulse" />
-          </div>
+            {/* Top decorative border */}
+            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-primary via-secondary to-primary" />
+            <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-primary via-secondary to-primary" />
 
-          <div className="relative z-10 h-full flex flex-col">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4 sm:mb-6">
-              <div className="flex items-center gap-2 sm:gap-4">
-                <div className="text-4xl sm:text-6xl relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary rounded-full blur-2xl opacity-50" />
-                  <span className="relative">{avatarEmoji}</span>
-                </div>
-                <div>
-                  <h2 className="text-2xl sm:text-4xl font-bold font-cinzel text-white tracking-wider" style={{ textShadow: "0 0 20px hsl(var(--primary))" }}>
-                    {stats.name}
-                  </h2>
-                  {stats.title && (
-                    <p className="text-sm sm:text-lg text-secondary italic" style={{ textShadow: "0 0 10px hsl(var(--secondary))" }}>
-                      「 {stats.title} 」
-                    </p>
-                  )}
-                </div>
-              </div>
+            {/* Corner ornaments */}
+            <div className="absolute top-2 left-2 w-12 h-12 border-t-2 border-l-2 border-primary animate-pulse" />
+            <div className="absolute top-2 right-2 w-12 h-12 border-t-2 border-r-2 border-secondary animate-pulse" />
+            <div className="absolute bottom-2 left-2 w-12 h-12 border-b-2 border-l-2 border-secondary animate-pulse" />
+            <div className="absolute bottom-2 right-2 w-12 h-12 border-b-2 border-r-2 border-primary animate-pulse" />
 
-              <div className="text-right">
-                <div className="text-xs sm:text-sm text-gray-400 uppercase tracking-wider">Rank</div>
-                <div className="text-xl sm:text-3xl font-bold text-primary" style={{ textShadow: "0 0 15px hsl(var(--primary))" }}>
+            <div className="relative z-10 p-6">
+              {/* Rank Badge - Top Right */}
+              <div className="absolute top-6 right-6 text-right">
+                <div className="text-xs text-gray-400 uppercase tracking-wider mb-1">Rank</div>
+                <div className="text-3xl font-bold text-primary px-4 py-2 bg-black/50 border border-primary/50 rounded-lg" style={{ textShadow: "0 0 15px hsl(var(--primary))" }}>
                   {stats.rank}
                 </div>
               </div>
-            </div>
 
-            {/* Main content */}
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
+              {/* Avatar Section */}
+              <div className="flex flex-col items-center pt-8 pb-6">
+                <div className="text-7xl relative mb-4">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary rounded-full blur-3xl opacity-60" />
+                  <div className="relative w-32 h-32 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 border-2 border-primary/50 flex items-center justify-center">
+                    <span className="text-6xl">{avatarEmoji}</span>
+                  </div>
+                </div>
+
+                {/* Name and Title */}
+                <h2 className="text-3xl font-bold font-cinzel text-white tracking-wider text-center mb-2" style={{ textShadow: "0 0 20px hsl(var(--primary))" }}>
+                  {stats.name}
+                </h2>
+                {stats.title && (
+                  <p className="text-lg text-secondary italic text-center" style={{ textShadow: "0 0 10px hsl(var(--secondary))" }}>
+                    「 {stats.title} 」
+                  </p>
+                )}
+              </div>
+
+              {/* Level and Power */}
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                <div className="bg-black/50 backdrop-blur-sm border border-primary/30 rounded-lg p-4 text-center">
+                  <p className="text-sm text-gray-400 mb-1">Level</p>
+                  <p className="text-4xl font-bold text-white" style={{ textShadow: "0 0 10px hsl(var(--primary))" }}>{stats.level}</p>
+                </div>
+                <div className="bg-black/50 backdrop-blur-sm border border-secondary/30 rounded-lg p-4 text-center">
+                  <p className="text-sm text-gray-400 mb-1">Power</p>
+                  <p className="text-4xl font-bold text-secondary" style={{ textShadow: "0 0 10px hsl(var(--secondary))" }}>{totalPower}</p>
+                </div>
+              </div>
+
               {/* Stats Radar */}
-              <div className="flex items-center justify-center">
-                <div className="w-full max-w-[200px] sm:max-w-sm">
+              <div className="mb-6 bg-black/30 rounded-lg p-4 border border-primary/20">
+                <div className="w-full h-[240px]">
                   <StatsRadar
                     strength={stats.strength}
                     agility={stats.agility}
@@ -189,46 +197,31 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
                 </div>
               </div>
 
-              {/* Stats details */}
-              <div className="space-y-2 sm:space-y-4 flex flex-col justify-center">
-                <div className="bg-white/5 backdrop-blur-sm border border-primary/30 rounded-lg p-3 sm:p-4">
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                      <p className="text-xs sm:text-sm text-gray-400">Level</p>
-                      <p className="text-2xl sm:text-4xl font-bold text-white">{stats.level}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs sm:text-sm text-gray-400">Power</p>
-                      <p className="text-2xl sm:text-4xl font-bold text-secondary">{totalPower}</p>
-                    </div>
+              {/* Individual Stats */}
+              <div className="space-y-2 mb-6">
+                {[
+                  { label: "Strength", value: stats.strength, color: "text-red-400", border: "border-red-400/30" },
+                  { label: "Agility", value: stats.agility, color: "text-green-400", border: "border-green-400/30" },
+                  { label: "Intelligence", value: stats.intelligence, color: "text-blue-400", border: "border-blue-400/30" },
+                  { label: "Vitality", value: stats.vitality, color: "text-yellow-400", border: "border-yellow-400/30" },
+                  { label: "Sense", value: stats.sense, color: "text-purple-400", border: "border-purple-400/30" },
+                ].map((stat) => (
+                  <div key={stat.label} className={`flex justify-between items-center px-4 py-3 bg-black/40 border ${stat.border} rounded-lg backdrop-blur-sm`}>
+                    <span className="text-sm font-medium text-gray-300">{stat.label}</span>
+                    <span className={`text-2xl font-bold ${stat.color}`} style={{ textShadow: `0 0 10px currentColor` }}>{stat.value}</span>
                   </div>
-                </div>
+                ))}
+              </div>
 
-                <div className="space-y-1 sm:space-y-2">
-                  {[
-                    { label: "Strength", value: stats.strength, color: "text-red-400" },
-                    { label: "Agility", value: stats.agility, color: "text-green-400" },
-                    { label: "Intelligence", value: stats.intelligence, color: "text-blue-400" },
-                    { label: "Vitality", value: stats.vitality, color: "text-yellow-400" },
-                    { label: "Sense", value: stats.sense, color: "text-purple-400" },
-                  ].map((stat) => (
-                    <div key={stat.label} className="flex justify-between items-center px-2 sm:px-3 py-1 bg-white/5 rounded">
-                      <span className="text-xs sm:text-sm text-gray-300">{stat.label}</span>
-                      <span className={`text-sm sm:text-lg font-bold ${stat.color}`}>{stat.value}</span>
-                    </div>
-                  ))}
-                </div>
+              {/* Footer Quote */}
+              <div className="pt-4 border-t border-white/10 text-center">
+                <p className="text-xs text-gray-400 italic">
+                  "I am a Hunter chosen by The System"
+                </p>
               </div>
             </div>
-
-            {/* Footer */}
-            <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-white/10 text-center">
-              <p className="text-xs sm:text-sm text-gray-400 italic">
-                "I am a Hunter chosen by The System"
-              </p>
-            </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
 
       {/* Action buttons */}
