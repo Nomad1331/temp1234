@@ -71,7 +71,7 @@ const Awakening = () => {
       )}
 
       {/* Show first-time setup if needed */}
-      {stats.isFirstTime && <FirstTimeSetup />}
+      <FirstTimeSetup open={showFirstTimeSetup} onComplete={handleFirstTimeComplete} />
 
       <Tabs defaultValue="status" className="w-full">
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-3 mb-6">
@@ -213,14 +213,7 @@ const Awakening = () => {
             <Button 
               variant="outline" 
               className="w-full border-primary/50 hover:bg-primary/10"
-              onClick={() => {
-                navigate("/quests");
-                // Use timeout to ensure navigation completes before triggering tab change
-                setTimeout(() => {
-                  const rewardTab = document.querySelector('[value="rewards"]') as HTMLElement;
-                  rewardTab?.click();
-                }, 100);
-              }}
+              onClick={() => navigate("/rewards")}
             >
               🎁 Open Reward Centre
             </Button>
