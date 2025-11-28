@@ -2,6 +2,54 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.8.0] - 2025-11-28
+
+### Added
+- **Pokemon-Style Card Frame System**: Collectible card designs for shareable stats
+  - 8 unique card frame designs with 5 rarity tiers (Common, Rare, Epic, Legendary, Mythic)
+  - Each frame features unique border gradients, glow effects, and corner styles
+  - Card frames unlock from Reward Centre using credits (150-1000 credits)
+  - Frame rarities: Common (free), Rare (150-200), Epic (300), Legendary (500), Mythic (1000)
+- **Advanced Card Animations**: Multiple dynamic visual effects
+  - Pulse, Shimmer, Glow, Particles, and Holographic animations
+  - Canvas-based particle system with 30 floating particles for particle animation
+  - Animated stat numbers with smooth scaling effects
+  - Custom CSS keyframes for shimmer, glow, and holographic effects
+- **Card Frame Shop**: New Reward Centre tab for frame purchasing
+  - Browse all available card frames with preview functionality
+  - Live preview dialog showing card with current player stats
+  - Rarity badges with color-coded indicators
+  - Purchase frames using credits earned from gameplay
+  - Lock indicators for unavailable frames
+- **Card Frame Customization**: Enhanced profile customization
+  - Select from unlocked card frames in Customize page
+  - Preview each frame with live player stats before applying
+  - Frame selection persists across app
+  - Visual indicators for locked/unlocked frames
+- **Redesigned Stats Card**: Pokemon card-inspired layout
+  - 2:3 aspect ratio card design (420px max width)
+  - Dynamic styling based on selected frame
+  - Corner decorations matching frame style (sharp/rounded/ornate/geometric)
+  - Background overlays with frame-specific patterns and gradients
+  - Compact stat display optimized for card format (3-letter abbreviations)
+  - Glowing effects and shadows matching frame colors
+  - Enhanced visual hierarchy with better spacing
+
+### Changed
+- **ShareableStatsCard Component**: Refactored to use new StatsCardFrame component
+- **Rewards Page**: Added "Card Frames" tab between Rewards and XP Boosts (3 tabs total)
+- **Customize Page**: Added card frame selection section with preview dialogs
+- **Storage System**: Extended PlayerStats interface with `selectedCardFrame` and `unlockedCardFrames` properties
+- **Design System**: Added custom animation keyframes (shimmer, glow, holographic, stat-number)
+
+### Technical
+- Created `src/lib/cardFrames.ts` with CARD_FRAMES definitions and getRarityColor utility
+- Created `src/components/StatsCardFrame.tsx` for Pokemon-style card rendering with animations
+- Created `src/components/CardFrameShop.tsx` for frame purchasing and preview interface
+- Updated `src/index.css` with 4 new animation keyframes
+- Storage migration automatically adds default frame to existing users
+- Frame preview uses Dialog component for modal display
+
 ## [1.7.0] - 2025-11-27
 
 ### Fixed
