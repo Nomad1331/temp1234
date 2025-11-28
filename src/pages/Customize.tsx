@@ -3,11 +3,15 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { storage } from "@/lib/storage";
 import { toast } from "@/hooks/use-toast";
-import { Home, Save } from "lucide-react";
+import { Home, Save, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { CARD_FRAMES, getRarityColor } from "@/lib/cardFrames";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { StatsCardFrame } from "@/components/StatsCardFrame";
 
 const AVATAR_OPTIONS = [
   { id: "warrior", emoji: "⚔️", name: "Warrior", description: "Master of combat" },
@@ -37,6 +41,8 @@ const Customize = () => {
   const [selectedAvatar, setSelectedAvatar] = useState(stats.avatar || "default");
   const [selectedTitle, setSelectedTitle] = useState(stats.title || "Awakened Hunter");
   const [customName, setCustomName] = useState(stats.name);
+  const [selectedCardFrame, setSelectedCardFrame] = useState(stats.selectedCardFrame || "default");
+  const unlockedFrames = stats.unlockedCardFrames || ["default"];
 
   const saveCustomization = () => {
     const updatedStats = {
@@ -44,6 +50,7 @@ const Customize = () => {
       name: customName,
       avatar: selectedAvatar,
       title: selectedTitle,
+      selectedCardFrame: selectedCardFrame,
     };
     storage.setStats(updatedStats);
     
@@ -132,6 +139,74 @@ const Customize = () => {
               </button>
             ))}
           </div>
+        </Card>
+
+        {/* Card Frame Selection */}
+        <Card className="p-6 bg-card border-primary/30 lg:col-span-2">
+          <h2 className="text-2xl font-bold text-primary mb-4 font-cinzel">Card Frame</h2>
+          <div className="grid md:grid-cols-4 gap-3">
+            {CARD_FRAMES.map((frame) => {
+              const isUnlocked = unlockedFrames.includes(frame.id);
+              const isSelected = selectedCardFrame === frame.id;
+
+              return (
+                <div key={frame.id} className="relative">
+                  <button
+                    onClick={() => isUnlocked && setSelectedCardFrame(frame.id)}
+                    disabled={!isUnlocked}
+                    className={`w-full p-4 rounded-lg border-2 transition-all ${
+                      isSelected
+                        ? "border-primary bg-primary/20 shadow-[0_0_20px_hsl(var(--primary)/0.4)]"
+                        : isUnlocked
+                        ? "border-border bg-background hover:border-primary/50 hover:scale-105"
+                        : "border-border/30 bg-background/30 cursor-not-allowed opacity-50"
+                    }`}
+                  >
+                    {!isUnlocked && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Lock className="w-6 h-6 text-muted-foreground" />
+                      </div>
+                    )}
+                    <div className={isUnlocked ? "" : "blur-sm"}>
+                      <p className="text-sm font-semibold text-foreground mb-1">{frame.name}</p>
+                      <Badge className={`${getRarityColor(frame.rarity)} text-xs`} variant="outline">
+                        {frame.rarity}
+                      </Badge>
+                    </div>
+                  </button>
+                  {isUnlocked && (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="mt-1 w-full text-xs hover:bg-primary/10 text-muted-foreground hover:text-primary"
+                        >
+                          Preview
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md bg-black/95 border-primary/30">
+                        <div className="flex justify-center py-4">
+                          <StatsCardFrame 
+                            stats={{
+                              ...stats,
+                              name: customName,
+                              avatar: selectedAvatar,
+                              title: selectedTitle,
+                            }} 
+                            frameId={frame.id} 
+                          />
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground mt-4">
+            Unlock more frames in the Reward Centre
+          </p>
         </Card>
 
         {/* Preview */}

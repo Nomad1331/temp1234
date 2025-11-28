@@ -3,6 +3,7 @@ import { Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { RewardCentre } from "@/components/RewardCentre";
 import { XPBoostShop } from "@/components/XPBoostShop";
+import { CardFrameShop } from "@/components/CardFrameShop";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Rewards = () => {
@@ -29,13 +30,18 @@ const Rewards = () => {
       </div>
 
       <Tabs defaultValue="rewards" className="w-full">
-        <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-2 mb-6">
+        <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-3 mb-6">
           <TabsTrigger value="rewards">Rewards</TabsTrigger>
+          <TabsTrigger value="frames">Card Frames</TabsTrigger>
           <TabsTrigger value="boosts">XP Boosts</TabsTrigger>
         </TabsList>
 
         <TabsContent value="rewards">
           <RewardCentre />
+        </TabsContent>
+
+        <TabsContent value="frames">
+          <CardFrameShop />
         </TabsContent>
 
         <TabsContent value="boosts">

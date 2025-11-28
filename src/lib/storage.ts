@@ -29,6 +29,8 @@ export interface PlayerStats {
   avatar?: string; // Avatar image identifier
   title?: string; // Player title
   isFirstTime?: boolean; // Track if user has completed first-time setup
+  selectedCardFrame?: string; // Selected card frame ID
+  unlockedCardFrames?: string[]; // Array of unlocked card frame IDs
 }
 
 export interface XPHistoryEntry {
@@ -108,6 +110,8 @@ const DEFAULT_STATS: PlayerStats = {
   avatar: "default",
   title: "Awakened Hunter",
   isFirstTime: true,
+  selectedCardFrame: "default",
+  unlockedCardFrames: ["default"],
 };
 
 const DEFAULT_QUESTS: DailyQuest[] = [
@@ -141,6 +145,12 @@ export const storage = {
     }
     if (stats.isFirstTime === undefined) {
       stats.isFirstTime = false; // Existing users don't need setup
+    }
+    if (stats.selectedCardFrame === undefined) {
+      stats.selectedCardFrame = "default";
+    }
+    if (stats.unlockedCardFrames === undefined) {
+      stats.unlockedCardFrames = ["default"];
     }
     return stats;
   },
