@@ -217,19 +217,34 @@ const Gates = () => {
     );
   }, [stats]); // Re-check whenever stats update (quest completion, etc.)
 
-  const startGate = (gateId: string) => {
-    // Check if any gate is already active/started
-    const hasActiveGate = gates.some(g => g.startDate !== null && g.status === "active" && g.endDate === null);
-    
-    if (hasActiveGate) {
+  const enterGate = (gateId: string) => {
+    const gate = gates.find((g) => g.id === gateId);
+    if (!gate) return;
+
+    // Check level requirement to enter any gate
+    if (stats.level < 3) {
       toast({
-        title: "⚠️ GATE ALREADY ACTIVE",
-        description: "You can only enter one gate at a time. Complete or fail your current gate first.",
+        title: "⚠️ ACCESS DENIED",
+        description: "You must reach Level 3 to enter Gates. Complete more quests to level up!",
         variant: "destructive",
+        duration: 4000,
       });
       return;
     }
 
+    // Check if another gate is already active
+    const activeGate = gates.find((g) => g.status === "active" && g.startDate !== null);
+    if (activeGate && activeGate.id !== gateId) {
+      toast({
+        title: "⚠️ GATE RESTRICTION",
+        description: `You cannot enter multiple gates simultaneously. Complete or abandon "${activeGate.name}" first.`,
+        variant: "destructive",
+        duration: 4000,
+      });
+      return;
+    }
+
+    // Start the gate
     const today = new Date().toISOString().split("T")[0];
     setGates((prev) =>
       prev.map((g) =>

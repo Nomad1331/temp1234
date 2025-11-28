@@ -1,6 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { storage, PlayerStats, calculateTotalXPForLevel, calculateXPForNextLevel } from "@/lib/storage";
 import { toast } from "@/hooks/use-toast";
+
+// Event emitter for level up animations
+type LevelUpListener = (level: number, pointsEarned: number) => void;
+const levelUpListeners: LevelUpListener[] = [];
+
+export const onLevelUp = (listener: LevelUpListener) => {
+  levelUpListeners.push(listener);
+  return () => {
+    const index = levelUpListeners.indexOf(listener);
+    if (index > -1) levelUpListeners.splice(index, 1);
+  };
+};
+
+const emitLevelUp = (level: number, pointsEarned: number) => {
+  levelUpListeners.forEach(listener => listener(level, pointsEarned));
+};
 
 export const usePlayerStats = () => {
   const [stats, setStats] = useState<PlayerStats>(storage.getStats());
@@ -30,8 +46,9 @@ export const usePlayerStats = () => {
         levelsGained += 1;
       }
 
-      // Show level up toasts
+      // Show level up animation and toasts
       if (levelsGained > 0) {
+        emitLevelUp(newLevel, levelsGained * 5);
         toast({
           title: "🎉 LEVEL UP!",
           description: `You are now Level ${newLevel}! +${levelsGained * 5} Stat Points`,

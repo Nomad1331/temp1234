@@ -219,11 +219,9 @@ const Quests = () => {
   return (
     <div className="container mx-auto px-4 py-8 pt-24">
       <Tabs defaultValue="quests" className="w-full">
-        <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-4 mb-6">
+        <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-2 mb-6">
           <TabsTrigger value="quests">Daily Quests</TabsTrigger>
           <TabsTrigger value="challenges">Challenges</TabsTrigger>
-          <TabsTrigger value="boosts">XP Boosts</TabsTrigger>
-          <TabsTrigger value="rewards">Rewards</TabsTrigger>
         </TabsList>
 
         <TabsContent value="quests">
@@ -449,14 +447,6 @@ const Quests = () => {
 
         <TabsContent value="challenges">
           <ChallengesPanel />
-        </TabsContent>
-
-        <TabsContent value="boosts">
-          <XPBoostShop />
-        </TabsContent>
-
-        <TabsContent value="rewards">
-          <RewardCentre />
         </TabsContent>
       </Tabs>
     </div>

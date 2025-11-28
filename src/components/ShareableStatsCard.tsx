@@ -4,6 +4,8 @@ import type { PlayerStats } from "@/lib/storage";
 import { Download, Share2 } from "lucide-react";
 import { StatsRadar } from "./StatsRadar";
 import { toast } from "@/hooks/use-toast";
+import html2canvas from "html2canvas";
+import { useRef } from "react";
 
 interface ShareableStatsCardProps {
   stats: PlayerStats;
@@ -20,18 +22,97 @@ const AVATAR_EMOJIS: Record<string, string> = {
 };
 
 export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+
   const handleDownload = async () => {
-    toast({
-      title: "📸 Coming Soon",
-      description: "Download feature will be available soon!",
-    });
+    if (!cardRef.current) return;
+    
+    try {
+      toast({
+        title: "📸 Generating Image...",
+        description: "Please wait while we create your stats card",
+      });
+
+      const canvas = await html2canvas(cardRef.current, {
+        backgroundColor: "#000000",
+        scale: 2,
+        logging: false,
+        useCORS: true,
+      });
+
+      const link = document.createElement("a");
+      link.download = `${stats.name}-stats-card.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+
+      toast({
+        title: "✅ Download Complete",
+        description: "Your stats card has been saved!",
+      });
+    } catch (error) {
+      console.error("Download error:", error);
+      toast({
+        title: "❌ Download Failed",
+        description: "There was an error generating your stats card",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleShare = async () => {
-    toast({
-      title: "📸 Coming Soon",
-      description: "Share feature will be available soon!",
-    });
+    if (!cardRef.current) return;
+
+    try {
+      toast({
+        title: "📸 Generating Image...",
+        description: "Please wait while we create your stats card",
+      });
+
+      const canvas = await html2canvas(cardRef.current, {
+        backgroundColor: "#000000",
+        scale: 2,
+        logging: false,
+        useCORS: true,
+      });
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          toast({
+            title: "❌ Share Failed",
+            description: "Could not generate image",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        if (navigator.share) {
+          const file = new File([blob], `${stats.name}-stats.png`, { type: "image/png" });
+          await navigator.share({
+            files: [file],
+            title: "My Hunter Stats",
+            text: `Check out my Level ${stats.level} ${stats.rank} Hunter stats!`,
+          });
+        } else {
+          // Fallback to download if share is not supported
+          const link = document.createElement("a");
+          link.download = `${stats.name}-stats-card.png`;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          
+          toast({
+            title: "✅ Downloaded",
+            description: "Share not supported. Image downloaded instead.",
+          });
+        }
+      });
+    } catch (error) {
+      console.error("Share error:", error);
+      toast({
+        title: "❌ Share Failed",
+        description: "There was an error sharing your stats card",
+        variant: "destructive",
+      });
+    }
   };
 
   const avatarEmoji = AVATAR_EMOJIS[stats.avatar || "default"];
@@ -40,10 +121,10 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
   return (
     <div className="space-y-4">
       <div
-        className="w-full max-w-2xl mx-auto"
-        style={{ aspectRatio: "16/9" }}
+        ref={cardRef}
+        className="w-full max-w-2xl mx-auto overflow-x-auto"
       >
-        <Card className="h-full bg-gradient-to-br from-black via-primary/10 to-secondary/10 border-2 border-primary/50 shadow-[0_0_60px_hsl(var(--primary)/0.4)] relative overflow-hidden p-8">
+        <Card className="min-w-[640px] aspect-video bg-gradient-to-br from-black via-primary/10 to-secondary/10 border-2 border-primary/50 shadow-[0_0_60px_hsl(var(--primary)/0.4)] relative overflow-hidden p-4 sm:p-8">
           {/* Mythical background pattern */}
           <div className="absolute inset-0 opacity-5">
             <div className="absolute inset-0" style={{
@@ -67,18 +148,18 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
 
           <div className="relative z-10 h-full flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <div className="text-6xl relative">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <div className="flex items-center gap-2 sm:gap-4">
+                <div className="text-4xl sm:text-6xl relative">
                   <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary rounded-full blur-2xl opacity-50" />
                   <span className="relative">{avatarEmoji}</span>
                 </div>
                 <div>
-                  <h2 className="text-4xl font-bold font-cinzel text-white tracking-wider" style={{ textShadow: "0 0 20px hsl(var(--primary))" }}>
+                  <h2 className="text-2xl sm:text-4xl font-bold font-cinzel text-white tracking-wider" style={{ textShadow: "0 0 20px hsl(var(--primary))" }}>
                     {stats.name}
                   </h2>
                   {stats.title && (
-                    <p className="text-lg text-secondary italic" style={{ textShadow: "0 0 10px hsl(var(--secondary))" }}>
+                    <p className="text-sm sm:text-lg text-secondary italic" style={{ textShadow: "0 0 10px hsl(var(--secondary))" }}>
                       「 {stats.title} 」
                     </p>
                   )}
@@ -86,18 +167,18 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
               </div>
 
               <div className="text-right">
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Rank</div>
-                <div className="text-3xl font-bold text-primary" style={{ textShadow: "0 0 15px hsl(var(--primary))" }}>
+                <div className="text-xs sm:text-sm text-gray-400 uppercase tracking-wider">Rank</div>
+                <div className="text-xl sm:text-3xl font-bold text-primary" style={{ textShadow: "0 0 15px hsl(var(--primary))" }}>
                   {stats.rank}
                 </div>
               </div>
             </div>
 
             {/* Main content */}
-            <div className="flex-1 grid grid-cols-2 gap-8">
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
               {/* Stats Radar */}
               <div className="flex items-center justify-center">
-                <div className="w-full max-w-sm">
+                <div className="w-full max-w-[200px] sm:max-w-sm">
                   <StatsRadar
                     strength={stats.strength}
                     agility={stats.agility}
@@ -109,21 +190,21 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
               </div>
 
               {/* Stats details */}
-              <div className="space-y-4 flex flex-col justify-center">
-                <div className="bg-white/5 backdrop-blur-sm border border-primary/30 rounded-lg p-4">
-                  <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2 sm:space-y-4 flex flex-col justify-center">
+                <div className="bg-white/5 backdrop-blur-sm border border-primary/30 rounded-lg p-3 sm:p-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                      <p className="text-sm text-gray-400">Level</p>
-                      <p className="text-4xl font-bold text-white">{stats.level}</p>
+                      <p className="text-xs sm:text-sm text-gray-400">Level</p>
+                      <p className="text-2xl sm:text-4xl font-bold text-white">{stats.level}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-400">Power</p>
-                      <p className="text-4xl font-bold text-secondary">{totalPower}</p>
+                      <p className="text-xs sm:text-sm text-gray-400">Power</p>
+                      <p className="text-2xl sm:text-4xl font-bold text-secondary">{totalPower}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1 sm:space-y-2">
                   {[
                     { label: "Strength", value: stats.strength, color: "text-red-400" },
                     { label: "Agility", value: stats.agility, color: "text-green-400" },
@@ -131,9 +212,9 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
                     { label: "Vitality", value: stats.vitality, color: "text-yellow-400" },
                     { label: "Sense", value: stats.sense, color: "text-purple-400" },
                   ].map((stat) => (
-                    <div key={stat.label} className="flex justify-between items-center px-3 py-1 bg-white/5 rounded">
-                      <span className="text-sm text-gray-300">{stat.label}</span>
-                      <span className={`text-lg font-bold ${stat.color}`}>{stat.value}</span>
+                    <div key={stat.label} className="flex justify-between items-center px-2 sm:px-3 py-1 bg-white/5 rounded">
+                      <span className="text-xs sm:text-sm text-gray-300">{stat.label}</span>
+                      <span className={`text-sm sm:text-lg font-bold ${stat.color}`}>{stat.value}</span>
                     </div>
                   ))}
                 </div>
@@ -141,8 +222,8 @@ export const ShareableStatsCard = ({ stats }: ShareableStatsCardProps) => {
             </div>
 
             {/* Footer */}
-            <div className="mt-6 pt-4 border-t border-white/10 text-center">
-              <p className="text-sm text-gray-400 italic">
+            <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-white/10 text-center">
+              <p className="text-xs sm:text-sm text-gray-400 italic">
                 "I am a Hunter chosen by The System"
               </p>
             </div>
