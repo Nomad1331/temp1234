@@ -11,11 +11,21 @@ import { PlayerProfileCard } from "@/components/PlayerProfileCard";
 import { ShareableStatsCard } from "@/components/ShareableStatsCard";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { LevelUpAnimation } from "@/components/LevelUpAnimation";
+import { onLevelUp } from "@/hooks/usePlayerStats";
 import { storage } from "@/lib/storage";
 
 const Awakening = () => {
   const { stats, allocateStat, getTotalPower, getXPForNextLevel, getCurrentLevelXP } = usePlayerStats();
   const navigate = useNavigate();
+  const [levelUpData, setLevelUpData] = useState<{ level: number; points: number } | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onLevelUp((level, points) => {
+      setLevelUpData({ level, points });
+    });
+    return unsubscribe;
+  }, []);
   const [showFirstTimeSetup, setShowFirstTimeSetup] = useState(false);
   
   const xpForNextLevel = getXPForNextLevel();
@@ -50,11 +60,20 @@ const Awakening = () => {
   ];
 
   return (
-    <>
-      <FirstTimeSetup open={showFirstTimeSetup} onComplete={handleFirstTimeComplete} />
-      
-      <div className="container mx-auto px-4 py-8 pt-24">
-        <Tabs defaultValue="status" className="w-full">
+    <div className="container mx-auto px-4 py-8 pt-24">
+      {/* Level Up Animation */}
+      {levelUpData && (
+        <LevelUpAnimation
+          newLevel={levelUpData.level}
+          pointsEarned={levelUpData.points}
+          onComplete={() => setLevelUpData(null)}
+        />
+      )}
+
+      {/* Show first-time setup if needed */}
+      {stats.isFirstTime && <FirstTimeSetup />}
+
+      <Tabs defaultValue="status" className="w-full">
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-3 mb-6">
             <TabsTrigger value="status">Awakening</TabsTrigger>
             <TabsTrigger value="history">XP History</TabsTrigger>
@@ -66,6 +85,15 @@ const Awakening = () => {
             {/* Player Profile Card */}
             <div className="lg:col-span-2">
               <PlayerProfileCard stats={stats} />
+              
+              {/* Customize Button */}
+              <Button
+                onClick={() => navigate("/customize")}
+                variant="outline"
+                className="w-full border-secondary/50 hover:bg-secondary/10"
+              >
+                Customize Profile
+              </Button>
             </div>
 
             {/* Status Window */}
@@ -212,8 +240,7 @@ const Awakening = () => {
           <ShareableStatsCard stats={stats} />
         </TabsContent>
       </Tabs>
-      </div>
-    </>
+    </div>
   );
 };
 

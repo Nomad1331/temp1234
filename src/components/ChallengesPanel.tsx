@@ -40,7 +40,16 @@ export const ChallengesPanel = () => {
           switch (challenge.requirement.type) {
             case "quest_count":
               if (challenge.type === "daily") {
-                current = quests.filter((q) => q.completed).length;
+                // For "Perfect Day" challenge with target -1, check if all quests are completed
+                if (challenge.requirement.target === -1) {
+                  const totalQuests = quests.length;
+                  const completedQuests = quests.filter((q) => q.completed).length;
+                  current = totalQuests > 0 && completedQuests === totalQuests ? totalQuests : completedQuests;
+                  // Override target to match total
+                  challenge.requirement.target = totalQuests > 0 ? totalQuests : 1;
+                } else {
+                  current = quests.filter((q) => q.completed).length;
+                }
               } else {
                 // Weekly: count quests from start date
                 current = quests.filter((q) => q.completed).length; // Simplified for demo

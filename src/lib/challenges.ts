@@ -33,7 +33,7 @@ export const generateDailyChallenge = (): Challenge => {
     {
       name: "Perfect Day",
       description: "Complete all daily quests without missing any",
-      requirement: { type: "quest_count" as const, target: 100, current: 0 }, // 100% of quests
+      requirement: { type: "quest_count" as const, target: -1, current: 0 }, // -1 means all quests (percentage-based)
       rewards: { xp: 300, credits: 40, gems: 5 },
     },
     {
