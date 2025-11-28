@@ -520,7 +520,7 @@ const Gates = () => {
 
                 {isActive && !hasStarted && (
                   <Button
-                    onClick={() => startGate(gate.id)}
+                    onClick={() => enterGate(gate.id)}
                     className="w-full bg-gradient-to-r from-destructive to-destructive/70 hover:from-destructive/80 hover:to-destructive/60"
                   >
                     <Flame className="w-4 h-4 mr-2" />
