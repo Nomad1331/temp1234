@@ -2,6 +2,26 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.9.0] - 2025-11-29
+
+### Changed
+- **Card Frame System Overhaul**: Completely redesigned with CODM-inspired 3D layered borders
+  - New themed frames: Storm Wrath (lightning), Forest Spirit (nature), Void Walker (cosmic), Abyssal Lord (demon), Frozen Monarch (ice), Inferno Beast (fire), Divine Emperor (royal)
+  - Multiple border layers creating depth effect (outer, middle, inner borders)
+  - Themed corner decorations: tech (angular), ornate (decorative SVG), organic (vine-like), sharp (geometric)
+  - Canvas-based animated effects: lightning bolts, floating particles, rising flames, twinkling stars, falling leaves, shimmer
+  - Enhanced glow effects matching each theme's color palette
+
+### Added
+- **FrameBorder Component**: Modular 3D border system with layered gradients and corner ornaments
+- **FrameEffects Component**: Canvas-based animation engine for theme-specific effects
+- **New Animation Keyframe**: `stat-glow` for pulsing stat number effects
+
+### Technical
+- Refactored card frame system into separate components (`card-frame/FrameBorder.tsx`, `card-frame/FrameEffects.tsx`)
+- Updated CardFrame interface with new style properties (primaryColor, secondaryColor, accentColor, outerBorder, middleBorder, innerBorder)
+- Removed deprecated properties (borderGradient, patternOpacity)
+
 ## [1.8.0] - 2025-11-28
 
 ### Added
