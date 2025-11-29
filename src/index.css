@@ -75,6 +75,17 @@ All colors MUST be HSL.
     100% { transform: scale(1); }
   }
 
+  @keyframes stat-glow {
+    0%, 100% { 
+      filter: brightness(1);
+      text-shadow: 0 0 8px currentColor;
+    }
+    50% { 
+      filter: brightness(1.2);
+      text-shadow: 0 0 15px currentColor, 0 0 25px currentColor;
+    }
+  }
+
   .animate-shimmer {
     animation: shimmer 3s ease-in-out infinite;
   }
@@ -89,6 +100,10 @@ All colors MUST be HSL.
 
   .animate-stat-number {
     animation: stat-number 2s ease-in-out infinite;
+  }
+
+  .animate-stat-glow {
+    animation: stat-glow 2.5s ease-in-out infinite;
   }
 }
 
